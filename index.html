@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>Tournament24 | Free Fire Esports</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#090d18;--panel:#121a2b;--muted:#91a0b8;--green:#20dc91;--border:#26334a}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;line-height:1.6}
+header{height:70px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#0c1220;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;color:var(--green)}
+.logo span{color:white}
+button{cursor:pointer;border:0;font-weight:bold;border-radius:8px;padding:11px 17px}
+.lang{background:#202c40;color:white;border:1px solid var(--border)}
+.hero{padding:65px 6% 55px;background:radial-gradient(ellipse at 80% 30%,#174a3d 0%,#101b2c 35%,#090d18 75%)}
+.tag{color:var(--green);font-size:12px;letter-spacing:2px;font-weight:bold}
+.hero h1{font-size:clamp(35px,7vw,65px);line-height:1.15;margin:17px 0}
+.hero h1 span{color:var(--green)}
+.hero p{color:#b5c2d4;max-width:540px;margin-bottom:25px}
+.primary{background:var(--green);color:#07150f}
+.secondary{background:#25334b;color:white;margin-left:8px}
+.stats{display:flex;gap:35px;margin-top:35px;flex-wrap:wrap}
+.stats strong{display:block;font-size:24px;color:var(--green)}
+.stats small{color:var(--muted)}
+main{padding:35px 5%;max-width:1250px;margin:auto}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:15px 0 20px}
+.section-head h2{font-size:23px}
+.section-head span{color:var(--green);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.card-banner{height:110px;background:linear-gradient(120deg,#173e36,#1c2c4c);display:flex;align-items:center;justify-content:center;font-size:38px}
+.card-content{padding:18px}
+.status{font-size:11px;color:var(--green);font-weight:bold}
+.card h3{margin:7px 0}
+.muted{color:var(--muted);font-size:13px}
+.details{display:flex;justify-content:space-between;margin:17px 0;color:#bdc9d9;font-size:13px}
+.join{width:100%;background:var(--green);color:#07150f}
+section{margin-bottom:45px}
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:450px}
+th,td{text-align:left;padding:15px;border-bottom:1px solid var(--border)}
+th{color:var(--green);font-size:13px}
+td{font-size:14px}
+.form-box{max-width:550px;margin:auto;background:var(--panel);padding:25px;border:1px solid var(--border);border-radius:13px}
+input,select{width:100%;padding:13px;margin:9px 0 17px;background:#0b1220;border:1px solid var(--border);border-radius:8px;color:white}
+label{font-size:13px;color:#c7d1df}
+.submit{width:100%;background:var(--green);color:#07150f}
+#notice{color:var(--green);margin-top:12px}
+footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid var(--border);font-size:13px}
+.hidden{display:none}
+@media(max-width:600px){header{padding:0 4%}.hero{padding:48px 5%}.stats{gap:20px}main{padding:25px 4%}.secondary{margin:10px 0 0 0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">TOURNAMENT<span>24</span></div>
+ <button class="lang" onclick="toggleLang()" id="langBtn">বাংলা</button>
+</header>
+
+<div class="hero">
+ <div class="tag" id="tag">BANGLADESH ESPORTS COMMUNITY</div>
+ <h1 id="heroTitle">PLAY HARD.<br><span>WIN BIG.</span></h1>
+ <p id="heroText">Compete with skilled Free Fire players. Join tournaments, build your team and prove your skills.</p>
+ <button class="primary" onclick="goTo('tournaments')" id="explore">Explore Tournaments</button>
+ <button class="secondary" onclick="goTo('register')" id="registerBtn">Register Now</button>
+ <div class="stats">
+  <div><strong>24/7</strong><small id="s1">Competition</small></div>
+  <div><strong>5v5</strong><small id="s2">Team Battles</small></div>
+  <div><strong>FF</strong><small id="s3">Free Fire</small></div>
+ </div>
+</div>
+
+<main>
+<section id="tournaments">
+ <div class="section-head">
+  <h2 id="tourTitle">Upcoming Tournaments</h2>
+  <span>● <span id="openText">OPEN EVENTS</span></span>
+ </div>
+ <div class="grid" id="tourGrid">
+  <div class="card">
+   <div class="card-banner">🏆</div>
+   <div class="card-content">
+    <div class="status">● UPCOMING</div>
+    <h3>Battle Royale Scrims</h3>
+    <p class="muted">Competitive squad tournament</p>
+    <div class="details"><span>👥 Squad</span><span>🎮 Free Fire</span></div>
+    <button class="join" onclick="selectTour('Battle Royale Scrims')">Join Tournament</button>
+   </div>
+  </div>
+  <div class="card">
+   <div class="card-banner">⚔️</div>
+   <div class="card-content">
+    <div class="status">● UPCOMING</div>
+    <h3>Clash Squad Challenge</h3>
+    <p class="muted">Team vs Team competition</p>
+    <div class="details"><span>👥 4v4</span><span>🎮 Free Fire</span></div>
+    <button class="join" onclick="selectTour('Clash Squad Challenge')">Join Tournament</button>
+   </div>
+  </div>
+  <div class="card">
+   <div class="card-banner">🔥</div>
+   <div class="card-content">
+    <div class="status">● UPCOMING</div>
+    <h3>Solo Skills Arena</h3>
+    <p class="muted">Individual performance challenge</p>
+    <div class="details"><span>👤 Solo</span><span>🎮 Free Fire</span></div>
+    <button class="join" onclick="selectTour('Solo Skills Arena')">Join Tournament</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="section-head"><h2 id="leaderTitle">Leaderboard</h2><span>SEASON 01</span></div>
+ <div class="table-wrap">
+ <table>
+ <thead><tr><th>#</th><th id="playerHead">Player / Team</th><th>POINTS</th><th id="rankHead">RANK</th></tr></thead>
+ <tbody>
+ <tr><td>01</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
+ <tr><td>02</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
+ <tr><td>03</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
+ </tbody>
+ </table>
+ </div>
+ <p class="muted" style="margin-top:10px" id="leaderNote">Official match results will determine rankings.</p>
+</section>
+
+<section id="register">
+ <div class="section-head"><h2 id="formTitle">Tournament Registration</h2></div>
+ <div class="form-box">
+  <form id="joinForm">
+   <label id="nameLabel">Player Name</label>
+   <input id="playerName" required placeholder="Enter your name">
+   <label>Free Fire UID</label>
+   <input id="uid" required inputmode="numeric" placeholder="Enter your UID">
+   <label id="teamLabel">Team Name</label>
+   <input id="team" placeholder="Enter team name">
+   <label id="eventLabel">Select Tournament</label>
+   <select id="event">
+    <option>Battle Royale Scrims</option>
+    <option>Clash Squad Challenge</option>
+    <option>Solo Skills Arena</option>
+   </select>
+   <button class="submit" type="submit" id="submitBtn">Submit Registration</button>
+   <p id="notice"></p>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="logo">TOURNAMENT24</div>
+ <p id="footerText">Bangladesh Free Fire Tournament Platform</p>
+ <p>© 2026 Tournament24. All rights reserved.</p>
+</footer>
+
+<script>
+let bangla=false;
+function goTo(id){
+ document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+function selectTour(name){
+ document.getElementById("event").value=name;
+ goTo("register");
+}
+document.getElementById("joinForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ document.getElementById("notice").textContent=bangla?
+ "ডেমো সফল! প্রকৃত রেজিস্ট্রেশন চালুর জন্য সার্ভার সংযোগ প্রয়োজন।":
+ "Demo submitted! Server connection is required for real registration.";
+});
+function toggleLang(){
+ bangla=!bangla;
+ const t={
+ tag:["BANGLADESH ESPORTS COMMUNITY","বাংলাদেশ ইস্পোর্টস কমিউনিটি"],
+ heroTitle:['PLAY HARD.<br><span>WIN BIG.</span>','দক্ষতায় খেলো।<br><span>জয় ছিনিয়ে নাও।</span>'],
+ heroText:["Compete with skilled Free Fire players. Join tournaments, build your team and prove your skills.","দক্ষ Free Fire খেলোয়াড়দের সঙ্গে প্রতিযোগিতা করো। টুর্নামেন্টে যোগ দাও, দল গঠন করো এবং নিজের দক্ষতা প্রমাণ করো।"],
+ explore:["Explore Tournaments","টুর্নামেন্ট দেখো"],
+ registerBtn:["Register Now","রেজিস্ট্রেশন"],
+ s1:["Competition","প্রতিযোগিতা"],s2:["Team Battles","টিম ব্যাটল"],s3:["Free Fire","ফ্রি ফায়ার"],
+ tourTitle:["Upcoming Tournaments","আসন্ন টুর্নামেন্ট"],
+ openText:["OPEN EVENTS","রেজিস্ট্রেশন চলছে"],
+ leaderTitle:["Leaderboard","লিডারবোর্ড"],
+ playerHead:["Player / Team","প্লেয়ার / দল"],
+ rankHead:["RANK","অবস্থান"],
+ leaderNote:["Official match results will determine rankings.","অফিশিয়াল ম্যাচের ফলাফলের ভিত্তিতে র‍্যাঙ্ক নির্ধারিত হবে।"],
+ formTitle:["Tournament Registration","টুর্নামেন্ট রেজিস্ট্রেশন"],
+ nameLabel:["Player Name","প্লেয়ারের নাম"],
+ teamLabel:["Team Name","দলের নাম"],
+ eventLabel:["Select Tournament","টুর্নামেন্ট নির্বাচন"],
+ submitBtn:["Submit Registration","রেজিস্ট্রেশন জমা দাও"],
+ footerText:["Bangladesh Free Fire Tournament Platform","বাংলাদেশ ফ্রি ফায়ার টুর্নামেন্ট প্ল্যাটফর্ম"]
+ };
+ for(const id in t)document.getElementById(id).innerHTML=t[id][bangla?1:0];
+ document.getElementById("langBtn").textContent=bangla?"English":"বাংলা";
+ document.documentElement.lang=bangla?"bn":"en";
+}
+</script>
+</body>
+</html>
