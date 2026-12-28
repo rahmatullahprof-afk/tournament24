@@ -156,8 +156,15 @@ footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid va
  <p id="footerText">Bangladesh Free Fire Tournament Platform</p>
  <p>© 2026 Tournament24. All rights reserved.</p>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>const SUPABASE_URL = "https://wrsrrwpnuzzgyagvmyqr.supabase.co";
 
-<script>
+const SUPABASE_KEY = "sb_publishable_aqpz43e4bhv6FPyxlaonwg_zMXy2G1e";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 let bangla=false;
 function goTo(id){
  document.getElementById(id).scrollIntoView({behavior:"smooth"});
