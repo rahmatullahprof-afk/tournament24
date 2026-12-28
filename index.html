@@ -6,14 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090d18">
 <title>Tournament24 | Free Fire Esports</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#090d18;--panel:#121a2b;--muted:#91a0b8;--green:#20dc91;--border:#26334a}
 body{font-family:Arial,sans-serif;background:var(--bg);color:#fff;line-height:1.6}
-header{height:70px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#0c1220;position:sticky;top:0;z-index:5}
+header{min-height:70px;padding:12px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#0c1220;position:sticky;top:0;z-index:5}
 .logo{font-size:23px;font-weight:900;color:var(--green)}
 .logo span{color:white}
 button{cursor:pointer;border:0;font-weight:bold;border-radius:8px;padding:11px 17px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .lang{background:#202c40;color:white;border:1px solid var(--border)}
 .hero{padding:65px 6% 55px;background:radial-gradient(ellipse at 80% 30%,#174a3d 0%,#101b2c 35%,#090d18 75%)}
 .tag{color:var(--green);font-size:12px;letter-spacing:2px;font-weight:bold}
@@ -48,13 +50,30 @@ td{font-size:14px}
 input,select{width:100%;padding:13px;margin:9px 0 17px;background:#0b1220;border:1px solid var(--border);border-radius:8px;color:white}
 label{font-size:13px;color:#c7d1df}
 .submit{width:100%;background:var(--green);color:#07150f}
-#notice{color:var(--green);margin-top:12px}
+#notice,.notice{color:var(--green);margin-top:12px;font-size:13px}
+.auth-tabs{display:flex;gap:10px;margin-bottom:20px}
+.auth-tabs button{flex:1;background:#25334b;color:white}
+.auth-tabs button.active{background:var(--green);color:#07150f}
+.auth-form{display:none}
+.auth-form.active{display:block}
+.account-info{background:#0b1220;border:1px solid var(--border);padding:18px;border-radius:10px}
+.account-info p{margin:6px 0;color:#c7d1df;font-size:14px}
+.account-info strong{color:var(--green)}
+.logout{background:#8d3444;color:white;margin-top:15px}
+#authNotice{min-height:22px}
 footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid var(--border);font-size:13px}
-.hidden{display:none}
-@media(max-width:600px){header{padding:0 4%}.hero{padding:48px 5%}.stats{gap:20px}main{padding:25px 4%}.secondary{margin:10px 0 0 0}}
+@media(max-width:600px){
+ header{padding:12px 4%}
+ .hero{padding:48px 5%}
+ .stats{gap:20px}
+ main{padding:25px 4%}
+ .secondary{margin:10px 0 0 0}
+}
 </style>
 </head>
+
 <body>
+
 <header>
  <div class="logo">TOURNAMENT<span>24</span></div>
  <button class="lang" onclick="toggleLang()" id="langBtn">বাংলা</button>
@@ -65,7 +84,7 @@ footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid va
  <h1 id="heroTitle">PLAY HARD.<br><span>WIN BIG.</span></h1>
  <p id="heroText">Compete with skilled Free Fire players. Join tournaments, build your team and prove your skills.</p>
  <button class="primary" onclick="goTo('tournaments')" id="explore">Explore Tournaments</button>
- <button class="secondary" onclick="goTo('register')" id="registerBtn">Register Now</button>
+ <button class="secondary" onclick="goTo('account')" id="registerBtn">Create Account</button>
  <div class="stats">
   <div><strong>24/7</strong><small id="s1">Competition</small></div>
   <div><strong>5v5</strong><small id="s2">Team Battles</small></div>
@@ -74,12 +93,75 @@ footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid va
 </div>
 
 <main>
+
+<!-- PLAYER ACCOUNT -->
+<section id="account">
+ <div class="section-head">
+  <h2 id="accountTitle">Player Account</h2>
+  <span id="accountStatus">ACCOUNT SYSTEM</span>
+ </div>
+
+ <div class="form-box">
+
+  <div id="authForms">
+   <div class="auth-tabs">
+    <button id="signupTab" class="active" onclick="showAuthForm('signup')">Sign Up</button>
+    <button id="loginTab" onclick="showAuthForm('login')">Login</button>
+   </div>
+
+   <form id="signupForm" class="auth-form active">
+    <label id="fullNameLabel">Full Name</label>
+    <input id="fullName" type="text" required maxlength="80" placeholder="Enter your full name">
+
+    <label id="usernameLabel">Username</label>
+    <input id="username" type="text" required minlength="3" maxlength="30" placeholder="Choose a username">
+
+    <label id="uidLabel">Free Fire UID</label>
+    <input id="ffUid" type="text" inputmode="numeric" maxlength="30" placeholder="Enter your Free Fire UID">
+
+    <label>Email</label>
+    <input id="signupEmail" type="email" required autocomplete="email" placeholder="Enter your email">
+
+    <label id="passwordLabel">Password</label>
+    <input id="signupPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Minimum 6 characters">
+
+    <button class="submit" type="submit" id="signupButton">Create Account</button>
+   </form>
+
+   <form id="loginForm" class="auth-form">
+    <label>Email</label>
+    <input id="loginEmail" type="email" required autocomplete="email" placeholder="Enter your email">
+
+    <label id="loginPasswordLabel">Password</label>
+    <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password">
+
+    <button class="submit" type="submit" id="loginButton">Login</button>
+   </form>
+
+   <p id="authNotice" class="notice" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="loggedInBox" class="account-info" hidden>
+   <h3 id="welcomeText">Welcome!</h3>
+   <p><strong id="profileNameLabel">Name:</strong> <span id="profileName"></span></p>
+   <p><strong>Username:</strong> <span id="profileUsername"></span></p>
+   <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+   <p><strong>Free Fire UID:</strong> <span id="profileUid"></span></p>
+   <button class="logout" onclick="logout()" id="logoutButton">Logout</button>
+  </div>
+
+ </div>
+</section>
+
+<!-- TOURNAMENTS -->
 <section id="tournaments">
  <div class="section-head">
   <h2 id="tourTitle">Upcoming Tournaments</h2>
   <span>● <span id="openText">OPEN EVENTS</span></span>
  </div>
+
  <div class="grid" id="tourGrid">
+
   <div class="card">
    <div class="card-banner">🏆</div>
    <div class="card-content">
@@ -90,6 +172,7 @@ footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid va
     <button class="join" onclick="selectTour('Battle Royale Scrims')">Join Tournament</button>
    </div>
   </div>
+
   <div class="card">
    <div class="card-banner">⚔️</div>
    <div class="card-content">
@@ -100,6 +183,7 @@ footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid va
     <button class="join" onclick="selectTour('Clash Squad Challenge')">Join Tournament</button>
    </div>
   </div>
+
   <div class="card">
    <div class="card-banner">🔥</div>
    <div class="card-content">
@@ -110,45 +194,48 @@ footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid va
     <button class="join" onclick="selectTour('Solo Skills Arena')">Join Tournament</button>
    </div>
   </div>
+
  </div>
 </section>
 
+<!-- LEADERBOARD -->
 <section>
- <div class="section-head"><h2 id="leaderTitle">Leaderboard</h2><span>SEASON 01</span></div>
+ <div class="section-head">
+  <h2 id="leaderTitle">Leaderboard</h2>
+  <span>SEASON 01</span>
+ </div>
  <div class="table-wrap">
- <table>
- <thead><tr><th>#</th><th id="playerHead">Player / Team</th><th>POINTS</th><th id="rankHead">RANK</th></tr></thead>
- <tbody>
- <tr><td>01</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
- <tr><td>02</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
- <tr><td>03</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
- </tbody>
- </table>
+  <table>
+   <thead>
+    <tr>
+     <th>#</th>
+     <th id="playerHead">Player / Team</th>
+     <th>POINTS</th>
+     <th id="rankHead">RANK</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr><td>01</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
+    <tr><td>02</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
+    <tr><td>03</td><td>Coming Soon</td><td>--</td><td>--</td></tr>
+   </tbody>
+  </table>
  </div>
  <p class="muted" style="margin-top:10px" id="leaderNote">Official match results will determine rankings.</p>
 </section>
 
+<!-- TOURNAMENT REGISTRATION - NEXT PHASE -->
 <section id="register">
- <div class="section-head"><h2 id="formTitle">Tournament Registration</h2></div>
+ <div class="section-head">
+  <h2 id="formTitle">Tournament Registration</h2>
+ </div>
  <div class="form-box">
-  <form id="joinForm">
-   <label id="nameLabel">Player Name</label>
-   <input id="playerName" required placeholder="Enter your name">
-   <label>Free Fire UID</label>
-   <input id="uid" required inputmode="numeric" placeholder="Enter your UID">
-   <label id="teamLabel">Team Name</label>
-   <input id="team" placeholder="Enter team name">
-   <label id="eventLabel">Select Tournament</label>
-   <select id="event">
-    <option>Battle Royale Scrims</option>
-    <option>Clash Squad Challenge</option>
-    <option>Solo Skills Arena</option>
-   </select>
-   <button class="submit" type="submit" id="submitBtn">Submit Registration</button>
-   <p id="notice"></p>
-  </form>
+  <p class="muted" id="registrationComingSoon">
+   Tournament registration will be available in the next development phase.
+  </p>
  </div>
 </section>
+
 </main>
 
 <footer>
@@ -156,55 +243,337 @@ footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid va
  <p id="footerText">Bangladesh Free Fire Tournament Platform</p>
  <p>© 2026 Tournament24. All rights reserved.</p>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>const SUPABASE_URL = "https://wrsrrwpnuzzgyagvmyqr.supabase.co";
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = "https://wrsrrwpnuzzgyagvmyqr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_aqpz43e4bhv6FPyxlaonwg_zMXy2G1e";
 
 const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
-let bangla=false;
+
+let bangla = false;
+let currentUser = null;
+
 function goTo(id){
  document.getElementById(id).scrollIntoView({behavior:"smooth"});
 }
-function selectTour(name){
- document.getElementById("event").value=name;
- goTo("register");
+
+function showAuthForm(type){
+ document.getElementById("signupForm").classList.toggle("active",type==="signup");
+ document.getElementById("loginForm").classList.toggle("active",type==="login");
+ document.getElementById("signupTab").classList.toggle("active",type==="signup");
+ document.getElementById("loginTab").classList.toggle("active",type==="login");
+ setNotice("");
 }
-document.getElementById("joinForm").addEventListener("submit",function(e){
+
+function setNotice(message,isError=false){
+ const el=document.getElementById("authNotice");
+ el.textContent=message;
+ el.style.color=isError?"#ff8585":"var(--green)";
+}
+
+function setLoading(buttonId,loading){
+ const button=document.getElementById(buttonId);
+ button.disabled=loading;
+ button.textContent=loading?"Please wait...":
+  (buttonId==="signupButton"?(bangla?"অ্যাকাউন্ট তৈরি":"Create Account"):"Login");
+}
+
+// CREATE PLAYER PROFILE
+async function ensurePlayerProfile(user){
+ if(!user) return null;
+
+ const {data:existing,error:readError}=await supabaseClient
+  .from("players")
+  .select("id,username,full_name,free_fire_uid")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(readError) throw readError;
+ if(existing) return existing;
+
+ const metadata=user.user_metadata||{};
+ const emailName=(user.email||"player").split("@")[0];
+
+ const profile={
+  id:user.id,
+  username:metadata.username||emailName,
+  full_name:metadata.full_name||emailName,
+  free_fire_uid:metadata.free_fire_uid||null,
+  status:"active"
+ };
+
+ const {data,error}=await supabaseClient
+  .from("players")
+  .insert(profile)
+  .select("id,username,full_name,free_fire_uid")
+  .single();
+
+ if(error){
+  // Handle a possible duplicate profile creation.
+  if(error.code==="23505"){
+   const {data:found,error:findError}=await supabaseClient
+    .from("players")
+    .select("id,username,full_name,free_fire_uid")
+    .eq("id",user.id)
+    .maybeSingle();
+
+   if(findError) throw findError;
+   if(found) return found;
+  }
+  throw error;
+ }
+
+ return data;
+}
+
+// UPDATE ACCOUNT UI
+async function updateAccountUI(user){
+ currentUser=user;
+
+ const forms=document.getElementById("authForms");
+ const loggedBox=document.getElementById("loggedInBox");
+
+ if(!user){
+  forms.hidden=false;
+  loggedBox.hidden=true;
+  return;
+ }
+
+ try{
+  const profile=await ensurePlayerProfile(user);
+
+  forms.hidden=true;
+  loggedBox.hidden=false;
+
+  document.getElementById("profileName").textContent=profile.full_name||"-";
+  document.getElementById("profileUsername").textContent=profile.username||"-";
+  document.getElementById("profileEmail").textContent=user.email||"-";
+  document.getElementById("profileUid").textContent=profile.free_fire_uid||"-";
+  document.getElementById("welcomeText").textContent=
+   (bangla?"স্বাগতম, ":"Welcome, ")+(profile.full_name||profile.username)+"!";
+ }catch(error){
+  console.error("Profile error:",error);
+  setNotice("Account found, but profile setup failed: "+error.message,true);
+  forms.hidden=false;
+  loggedBox.hidden=true;
+ }
+}
+
+// SIGN UP
+document.getElementById("signupForm").addEventListener("submit",async function(e){
  e.preventDefault();
- document.getElementById("notice").textContent=bangla?
- "ডেমো সফল! প্রকৃত রেজিস্ট্রেশন চালুর জন্য সার্ভার সংযোগ প্রয়োজন।":
- "Demo submitted! Server connection is required for real registration.";
+ setLoading("signupButton",true);
+ setNotice("");
+
+ const fullName=document.getElementById("fullName").value.trim();
+ const username=document.getElementById("username").value.trim();
+ const uid=document.getElementById("ffUid").value.trim();
+ const email=document.getElementById("signupEmail").value.trim();
+ const password=document.getElementById("signupPassword").value;
+
+ if(username.length<3){
+  setNotice("Username must contain at least 3 characters.",true);
+  setLoading("signupButton",false);
+  return;
+ }
+
+ try{
+  const {data,error}=await supabaseClient.auth.signUp({
+   email,
+   password,
+   options:{
+    data:{
+     full_name:fullName,
+     username:username,
+     free_fire_uid:uid||null
+    }
+   }
+  });
+
+  if(error) throw error;
+
+  if(data.session && data.user){
+   await ensurePlayerProfile(data.user);
+   await updateAccountUI(data.user);
+   setNotice(bangla?"অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!":"Account created successfully!");
+  }else{
+   setNotice(
+    bangla
+    ?"অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে তারপর Login করো।"
+    :"Account created. Please verify your email, then log in."
+   );
+   showAuthForm("login");
+   document.getElementById("loginEmail").value=email;
+  }
+
+ }catch(error){
+  console.error(error);
+  setNotice(error.message,true);
+ }finally{
+  setLoading("signupButton",false);
+ }
 });
+
+// LOGIN
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ setLoading("loginButton",true);
+ setNotice("");
+
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error) throw error;
+
+  await updateAccountUI(data.user);
+  if(currentUser){
+   setNotice(bangla?"সফলভাবে Login হয়েছে!":"Login successful!");
+  }
+
+ }catch(error){
+  console.error(error);
+  setNotice(error.message,true);
+ }finally{
+  setLoading("loginButton",false);
+ }
+});
+
+// LOGOUT
+async function logout(){
+ const {error}=await supabaseClient.auth.signOut();
+
+ if(error){
+  setNotice(error.message,true);
+  return;
+ }
+
+ currentUser=null;
+ document.getElementById("authForms").hidden=false;
+ document.getElementById("loggedInBox").hidden=true;
+ showAuthForm("login");
+ setNotice(bangla?"Logout সফল হয়েছে।":"You have logged out.");
+}
+
+// AUTH STATE
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  document.getElementById("authForms").hidden=false;
+  document.getElementById("loggedInBox").hidden=true;
+ }
+});
+
+async function initializeApp(){
+ const {data,error}=await supabaseClient.auth.getSession();
+
+ if(error){
+  console.error(error);
+  setNotice(error.message,true);
+  return;
+ }
+
+ if(data.session){
+  await updateAccountUI(data.session.user);
+ }else{
+  updateAccountUI(null);
+ }
+}
+
+initializeApp();
+
+// TOURNAMENT BUTTON
+function selectTour(name){
+ goTo("account");
+ if(!currentUser){
+  showAuthForm("signup");
+  setNotice(
+   bangla
+   ?"টুর্নামেন্টে যোগ দিতে প্রথমে অ্যাকাউন্ট তৈরি করো।"
+   :"Create an account first to join tournaments."
+  );
+ }else{
+  setNotice(
+   bangla
+   ?"টুর্নামেন্ট রেজিস্ট্রেশন পরবর্তী ধাপে চালু হবে।"
+   :"Tournament registration will be enabled in the next phase."
+  );
+ }
+}
+
+// LANGUAGE SWITCH
 function toggleLang(){
  bangla=!bangla;
+
  const t={
- tag:["BANGLADESH ESPORTS COMMUNITY","বাংলাদেশ ইস্পোর্টস কমিউনিটি"],
- heroTitle:['PLAY HARD.<br><span>WIN BIG.</span>','দক্ষতায় খেলো।<br><span>জয় ছিনিয়ে নাও।</span>'],
- heroText:["Compete with skilled Free Fire players. Join tournaments, build your team and prove your skills.","দক্ষ Free Fire খেলোয়াড়দের সঙ্গে প্রতিযোগিতা করো। টুর্নামেন্টে যোগ দাও, দল গঠন করো এবং নিজের দক্ষতা প্রমাণ করো।"],
- explore:["Explore Tournaments","টুর্নামেন্ট দেখো"],
- registerBtn:["Register Now","রেজিস্ট্রেশন"],
- s1:["Competition","প্রতিযোগিতা"],s2:["Team Battles","টিম ব্যাটল"],s3:["Free Fire","ফ্রি ফায়ার"],
- tourTitle:["Upcoming Tournaments","আসন্ন টুর্নামেন্ট"],
- openText:["OPEN EVENTS","রেজিস্ট্রেশন চলছে"],
- leaderTitle:["Leaderboard","লিডারবোর্ড"],
- playerHead:["Player / Team","প্লেয়ার / দল"],
- rankHead:["RANK","অবস্থান"],
- leaderNote:["Official match results will determine rankings.","অফিশিয়াল ম্যাচের ফলাফলের ভিত্তিতে র‍্যাঙ্ক নির্ধারিত হবে।"],
- formTitle:["Tournament Registration","টুর্নামেন্ট রেজিস্ট্রেশন"],
- nameLabel:["Player Name","প্লেয়ারের নাম"],
- teamLabel:["Team Name","দলের নাম"],
- eventLabel:["Select Tournament","টুর্নামেন্ট নির্বাচন"],
- submitBtn:["Submit Registration","রেজিস্ট্রেশন জমা দাও"],
- footerText:["Bangladesh Free Fire Tournament Platform","বাংলাদেশ ফ্রি ফায়ার টুর্নামেন্ট প্ল্যাটফর্ম"]
+  tag:["BANGLADESH ESPORTS COMMUNITY","বাংলাদেশ ইস্পোর্টস কমিউনিটি"],
+  heroTitle:['PLAY HARD.<br><span>WIN BIG.</span>','দক্ষতায় খেলো।<br><span>জয় ছিনিয়ে নাও।</span>'],
+  heroText:[
+   "Compete with skilled Free Fire players. Join tournaments, build your team and prove your skills.",
+   "দক্ষ Free Fire খেলোয়াড়দের সঙ্গে প্রতিযোগিতা করো। টুর্নামেন্টে যোগ দাও, দল গঠন করো এবং নিজের দক্ষতা প্রমাণ করো।"
+  ],
+  explore:["Explore Tournaments","টুর্নামেন্ট দেখো"],
+  registerBtn:["Create Account","অ্যাকাউন্ট তৈরি"],
+  s1:["Competition","প্রতিযোগিতা"],
+  s2:["Team Battles","টিম ব্যাটল"],
+  s3:["Free Fire","ফ্রি ফায়ার"],
+  tourTitle:["Upcoming Tournaments","আসন্ন টুর্নামেন্ট"],
+  openText:["OPEN EVENTS","রেজিস্ট্রেশন চলছে"],
+  leaderTitle:["Leaderboard","লিডারবোর্ড"],
+  playerHead:["Player / Team","প্লেয়ার / দল"],
+  rankHead:["RANK","অবস্থান"],
+  leaderNote:[
+   "Official match results will determine rankings.",
+   "অফিশিয়াল ম্যাচের ফলাফলের ভিত্তিতে র‍্যাঙ্ক নির্ধারিত হবে।"
+  ],
+  accountTitle:["Player Account","প্লেয়ার অ্যাকাউন্ট"],
+  formTitle:["Tournament Registration","টুর্নামেন্ট রেজিস্ট্রেশন"],
+  footerText:[
+   "Bangladesh Free Fire Tournament Platform",
+   "বাংলাদেশ ফ্রি ফায়ার টুর্নামেন্ট প্ল্যাটফর্ম"
+  ]
  };
- for(const id in t)document.getElementById(id).innerHTML=t[id][bangla?1:0];
+
+ for(const id in t){
+  document.getElementById(id).innerHTML=t[id][bangla?1:0];
+ }
+
  document.getElementById("langBtn").textContent=bangla?"English":"বাংলা";
  document.documentElement.lang=bangla?"bn":"en";
+
+ document.getElementById("fullNameLabel").textContent=bangla?"পূর্ণ নাম":"Full Name";
+ document.getElementById("usernameLabel").textContent=bangla?"ইউজারনেম":"Username";
+ document.getElementById("uidLabel").textContent="Free Fire UID";
+ document.getElementById("passwordLabel").textContent=bangla?"পাসওয়ার্ড":"Password";
+ document.getElementById("loginPasswordLabel").textContent=bangla?"পাসওয়ার্ড":"Password";
+ document.getElementById("signupTab").textContent=bangla?"অ্যাকাউন্ট তৈরি":"Sign Up";
+ document.getElementById("loginTab").textContent=bangla?"লগইন":"Login";
+ document.getElementById("signupButton").textContent=bangla?"অ্যাকাউন্ট তৈরি":"Create Account";
+ document.getElementById("loginButton").textContent=bangla?"লগইন":"Login";
+ document.getElementById("logoutButton").textContent=bangla?"লগআউট":"Logout";
+ document.getElementById("profileNameLabel").textContent=bangla?"নাম:":"Name:";
+ document.getElementById("registrationComingSoon").textContent=bangla
+  ?"টুর্নামেন্ট রেজিস্ট্রেশন পরবর্তী ডেভেলপমেন্ট ধাপে চালু হবে।"
+  :"Tournament registration will be available in the next development phase.";
+
+ if(currentUser){
+  document.getElementById("welcomeText").textContent=
+   (bangla?"স্বাগতম, ":"Welcome, ")+
+   (document.getElementById("profileName").textContent||"Player")+"!";
+ }
 }
 </script>
+
 </body>
 </html>
