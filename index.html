@@ -598,5 +598,77 @@ function toggleLang(){
 }
 </script>
 
+function openProfileEditor(){
+ if(!currentUser) return;
+
+ document.getElementById("editFullName").value =
+  document.getElementById("profileName").textContent;
+
+ document.getElementById("editUsername").value =
+  document.getElementById("profileUsername").textContent;
+
+ document.getElementById("editUid").value =
+  document.getElementById("profileUid").textContent === "-"
+  ? ""
+  : document.getElementById("profileUid").textContent;
+
+ document.getElementById("profileEditForm").hidden = false;
+ document.getElementById("profileNotice").textContent = "";
+}
+
+function closeProfileEditor(){
+ document.getElementById("profileEditForm").hidden = true;
+}
+
+document.getElementById("profileEditForm").addEventListener("submit", async function(e){
+ e.preventDefault();
+
+ if(!currentUser) return;
+
+ const fullName = document.getElementById("editFullName").value.trim();
+ const username = document.getElementById("editUsername").value.trim();
+ const uid = document.getElementById("editUid").value.trim();
+
+ const notice = document.getElementById("profileNotice");
+ const button = this.querySelector('button[type="submit"]');
+
+ if(username.length < 3){
+  notice.textContent = "Username must contain at least 3 characters.";
+  return;
+ }
+
+ button.disabled = true;
+ button.textContent = "Saving...";
+
+ try{
+  const {data,error} = await supabaseClient
+   .from("players")
+   .update({
+    full_name: fullName,
+    username: username,
+    free_fire_uid: uid || null
+   })
+   .eq("id", currentUser.id)
+   .select("full_name,username,free_fire_uid")
+   .single();
+
+  if(error) throw error;
+
+  document.getElementById("profileName").textContent = data.full_name || "-";
+  document.getElementById("profileUsername").textContent = data.username || "-";
+  document.getElementById("profileUid").textContent = data.free_fire_uid || "-";
+
+  notice.textContent = "Profile updated successfully!";
+  closeProfileEditor();
+
+ }catch(error){
+  console.error(error);
+  notice.textContent = "Update failed: " + error.message;
+ }finally{
+  button.disabled = false;
+  button.textContent = "Save Changes";
+ }
+});
+
 </body>
 </html>
