@@ -19,10 +19,10 @@
 </style>
 </head>
 <body>
-<header><div class="logo" role="button" tabindex="0" onclick="navigateTo('home')">TOURNAMENT<span>24</span></div><div class="actions"><button class="lang" id="langBtn">বাংলা</button><button class="secondary menu-trigger" id="menuTrigger" aria-label="Open navigation menu" aria-expanded="false">☰</button></div></header>
-<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<header><div class="logo" role="button" tabindex="0" onclick="navigateTo('home')">TOURNAMENT<span>24</span></div><div class="actions"><button class="lang" id="langBtn">বাংলা</button><button class="secondary menu-trigger" id="menuTrigger" type="button" aria-label="Open navigation menu" aria-expanded="false" onclick="toggleNavigationMenu()">☰</button></div></header>
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleNavigationMenu(false)"></div>
 <aside class="drawer" id="navDrawer" aria-label="Main navigation">
- <div class="drawer-head"><div class="logo">MENU</div><button class="secondary" id="menuClose" aria-label="Close menu">✕</button></div>
+ <div class="drawer-head"><div class="logo">MENU</div><button class="secondary" id="menuClose" type="button" aria-label="Close menu" onclick="toggleNavigationMenu(false)">✕</button></div>
  <div class="drawer-label">MAIN MENU</div>
  <nav class="drawer-nav">
   <button data-page="home" onclick="navigateTo('home')">⌂ &nbsp; Home</button>
@@ -79,8 +79,13 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,profile=null,tournaments=[],teams=[],matches=[];
 const $=id=>document.getElementById(id);
 const msg=(id,text,error=false)=>{$(id).textContent=text;$(id).classList.toggle('error',error)};
-function closeMenu(){ $('navDrawer').classList.remove('open');$('drawerBackdrop').classList.remove('open');$('menuTrigger').setAttribute('aria-expanded','false');}
-function navigateTo(id,updateHash=true){
+window.toggleNavigationMenu=function(force){
+ const drawer=document.getElementById('navDrawer'),backdrop=document.getElementById('drawerBackdrop'),trigger=document.getElementById('menuTrigger');
+ const shouldOpen=typeof force==='boolean'?force:!drawer.classList.contains('open');
+ drawer.classList.toggle('open',shouldOpen);backdrop.classList.toggle('open',shouldOpen);trigger.setAttribute('aria-expanded',String(shouldOpen));
+};
+function closeMenu(){window.toggleNavigationMenu(false);}
+window.navigateTo=function(id,updateHash=true){
  const allowed=['home','tournaments','account','teams','registration','leaderboard','admin'];
  const target=document.getElementById(id);
  if(!allowed.includes(id)||!target||target.classList.contains('hidden'))return;
@@ -89,10 +94,9 @@ function navigateTo(id,updateHash=true){
  if(updateHash&&location.hash!=='#'+id)history.pushState({page:id},'', '#'+id);
  closeMenu();window.scrollTo({top:0,behavior:'smooth'});
 }
-const scrollToId=id=>navigateTo(id);
+const scrollToId=id=>window.navigateTo(id);
 function openMenu(){ $('navDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('menuTrigger').setAttribute('aria-expanded','true');}
-$('menuTrigger').addEventListener('click',openMenu);$('menuClose').addEventListener('click',closeMenu);$('drawerBackdrop').addEventListener('click',closeMenu);
-window.addEventListener('popstate',()=>navigateTo(location.hash.slice(1)||'home',false));
+window.addEventListener('popstate',()=>window.navigateTo(location.hash.slice(1)||'home',false));
 function authTab(t){$('signupForm').classList.toggle('hidden',t!=='signup');$('loginForm').classList.toggle('hidden',t!=='login');$('signupTab').classList.toggle('active',t==='signup');$('loginTab').classList.toggle('active',t==='login');msg('authNotice','')}
 function adminTab(id,btn){['createTour','manageMatches','manageRegs','rooms'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('#admin .tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(id==='manageRegs')loadAdminRegistrations();if(id==='manageMatches'||id==='rooms')loadMatches()}
 async function ensureProfile(u){const {data,error}=await db.from('players').select('*').eq('id',u.id).maybeSingle();if(error)throw error;if(data)return data;const m=u.user_metadata||{};const {data:created,error:e}=await db.from('players').insert({id:u.id,username:m.username||u.email.split('@')[0],full_name:m.full_name||'',free_fire_uid:m.free_fire_uid||null,status:'active'}).select().single();if(e)throw e;return created}
@@ -188,5 +192,5 @@ $('roomForm').addEventListener('submit',async e=>{e.preventDefault();const match
 async function init(){const {data}=await db.auth.getSession();await refreshAuth(data.session?.user||null);if(window.location.hash.includes('type=recovery')){$('recoveryArea').classList.remove('hidden');$('authArea').classList.add('hidden');$('profileArea').classList.add('hidden')}db.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{refreshAuth(session?.user||null);if(event==='PASSWORD_RECOVERY'||window.location.hash.includes('type=recovery')){$('recoveryArea').classList.remove('hidden');$('authArea').classList.add('hidden');$('profileArea').classList.add('hidden')}},0)});await Promise.all([loadTournaments(),loadLeaderboard()]);if(user)loadMyTeams()}
 init();
 applyLanguage();
-const initialPage=location.hash.slice(1);if(initialPage)navigateTo(initialPage,false);
+const initialPage=location.hash.slice(1);if(initialPage)window.navigateTo(initialPage,false);
 </script></body></html>
