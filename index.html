@@ -58,34 +58,57 @@ function adminTab(id,btn){['createTour','manageMatches','manageRegs','rooms'].fo
 async function ensureProfile(u){const {data,error}=await db.from('players').select('*').eq('id',u.id).maybeSingle();if(error)throw error;if(data)return data;const m=u.user_metadata||{};const {data:created,error:e}=await db.from('players').insert({id:u.id,username:m.username||u.email.split('@')[0],full_name:m.full_name||'',free_fire_uid:m.free_fire_uid||null,status:'active'}).select().single();if(e)throw e;return created}
 async function loadPlayerDashboard(){
  if(!user)return;
- const status=$('dashboardStatus'),grid=$('playerStatGrid'),historyBox=$('playerMatchHistory');
+ const status=$('dashboardStatus'),grid=$('playerStatGrid'),historyBox=$('playerMatchHistory'),teamBox=$('playerTeamStats');
  status.textContent='Loading verified player statistics…';
- const {data,error}=await db.from('match_results').select('id,placement,kills,placement_points,kill_points,total_points,created_at,matches(match_number,map_name,scheduled_at,tournaments(name))').eq('player_id',user.id).eq('is_verified',true).order('created_at',{ascending:false});
- if(error){status.textContent='Could not load player statistics: '+error.message;grid.innerHTML='';historyBox.textContent='Match history unavailable.';$('playerRank').textContent='Unavailable';$('playerWinRate').textContent='Unavailable';return}
- const rows=data||[],matchesPlayed=rows.length,kills=rows.reduce((n,r)=>n+Number(r.kills||0),0),points=rows.reduce((n,r)=>n+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0))),0),wins=rows.filter(r=>Number(r.placement)===1).length;
- const cards=[['Verified matches',matchesPlayed],['Total kills',kills],['Total points',points],['1st-place finishes',wins]];
- grid.innerHTML=cards.map(c=>'<div class="card content"><span class="muted">'+c[0]+'</span><h2 style="margin:4px 0;color:var(--green)">'+c[1]+'</h2></div>').join('');
- $('playerWinRate').textContent=matchesPlayed?((wins/matchesPlayed)*100).toFixed(1)+'% ('+wins+'/'+matchesPlayed+')':'No verified matches yet';
- const {data:rankRows,error:rankError}=await db.from('leaderboard_public').select('entry_id,points').eq('entry_type','player').order('points',{ascending:false});
- if(rankError){$('playerRank').textContent='Ranking unavailable';}
- else {const index=(rankRows||[]).findIndex(r=>r.entry_id===user.id);$('playerRank').textContent=index>=0?'#'+(index+1)+' · '+Number(rankRows[index].points||0)+' points':'Not ranked yet';}
- historyBox.innerHTML=rows.slice(0,10).map(r=>{const m=r.matches||{},t=m.tournaments||{};return '<div class="panel content" style="margin-top:8px"><b>'+esc(t.name||'Tournament')+' · Match '+esc(m.match_number??'—')+'</b><p class="muted">'+esc(m.map_name||'Map not recorded')+(m.scheduled_at?' · '+esc(new Date(m.scheduled_at).toLocaleString()):'')+'</p><p>Placement: <b>'+esc(r.placement??'—')+'</b> · Kills: <b>'+Number(r.kills||0)+'</b> · Points: <b>'+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0)))+'</b></p></div>'}).join('')||'<p>No verified individual match results have been recorded for this player yet.</p>';
- const {data:membershipRows,error:membershipError}=await db.from('team_members').select('team_id,teams(name)').eq('player_id',user.id);
- const teamBox=$('playerTeamStats');
- if(membershipError){teamBox.textContent='Team performance unavailable: '+membershipError.message;}
- else {
-  const teamIds=[...new Set((membershipRows||[]).map(x=>x.team_id))];
-  if(!teamIds.length){teamBox.textContent='You are not currently a member of any team.';}
-  else {
-   const {data:teamResults,error:teamError}=await db.from('match_results').select('id,team_id,placement,kills,total_points,placement_points,kill_points,created_at,matches(match_number,tournaments(name)),teams(name)').in('team_id',teamIds).eq('is_verified',true).order('created_at',{ascending:false});
-   if(teamError){teamBox.textContent='Team performance unavailable: '+teamError.message;}
-   else {
-    const tr=teamResults||[],tk=tr.reduce((n,r)=>n+Number(r.kills||0),0),tp=tr.reduce((n,r)=>n+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0))),0),tw=tr.filter(r=>Number(r.placement)===1).length;
-    teamBox.innerHTML='<p><b>'+tr.length+'</b> verified team matches · <b>'+tk+'</b> team kills · <b>'+tp+'</b> team points · <b>'+tw+'</b> first-place finishes</p>'+(tr.slice(0,5).map(r=>'<div class="panel content" style="margin-top:8px"><b>'+esc(r.teams?.name||'Team')+' · '+esc(r.matches?.tournaments?.name||'Tournament')+' · Match '+esc(r.matches?.match_number??'—')+'</b><p>Placement: '+esc(r.placement??'—')+' · Team kills: '+Number(r.kills||0)+' · Team points: '+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0)))+'</p></div>').join('')||'<p>No verified team results yet.</p>');
+ grid.innerHTML='<p class="muted">Loading…</p>';
+ historyBox.textContent='Loading match history…';
+ teamBox.textContent='Loading team performance…';
+ $('playerRank').textContent='Calculating…';
+ $('playerWinRate').textContent='Calculating…';
+ try{
+  const {data,error}=await db.from('match_results')
+   .select('id,placement,kills,placement_points,kill_points,total_points,created_at,matches(match_number,map_name,scheduled_at,tournaments(name))')
+   .eq('player_id',user.id).eq('is_verified',true)
+   .order('created_at',{ascending:false}).limit(500);
+  if(error)throw error;
+  const rows=data||[],matchesPlayed=rows.length;
+  const kills=rows.reduce((n,r)=>n+Number(r.kills||0),0);
+  const points=rows.reduce((n,r)=>n+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0))),0);
+  const wins=rows.filter(r=>Number(r.placement)===1).length;
+  const podiums=rows.filter(r=>Number(r.placement)>=1&&Number(r.placement)<=3).length;
+  const avgKills=matchesPlayed?kills/matchesPlayed:0,avgPoints=matchesPlayed?points/matchesPlayed:0;
+  const cards=[['Verified matches',matchesPlayed],['Total kills',kills],['Total points',points],['1st-place finishes',wins],['Top-3 finishes',podiums],['Avg. kills / match',avgKills.toFixed(2)]];
+  grid.innerHTML=cards.map(c=>'<div class="card content"><span class="muted">'+c[0]+'</span><h2 style="margin:4px 0;color:var(--green)">'+c[1]+'</h2></div>').join('');
+  $('playerWinRate').textContent=matchesPlayed?((wins/matchesPlayed)*100).toFixed(1)+'% ('+wins+'/'+matchesPlayed+')':'No verified matches yet';
+  const {data:rankRows,error:rankError}=await db.from('leaderboard_public').select('entry_id,points,kills,matches_played').eq('entry_type','player').order('points',{ascending:false}).order('kills',{ascending:false}).order('matches_played',{ascending:false}).limit(1000);
+  if(rankError){$('playerRank').textContent='Ranking unavailable';}
+  else {const index=(rankRows||[]).findIndex(r=>r.entry_id===user.id);$('playerRank').textContent=index>=0?'#'+(index+1)+' · '+Number(rankRows[index].points||0)+' points':'Not ranked yet';}
+  historyBox.innerHTML=rows.slice(0,10).map(r=>{const m=r.matches||{},t=m.tournaments||{};const matchDate=m.scheduled_at||r.created_at;return '<div class="panel content" style="margin-top:8px"><b>'+esc(t.name||'Tournament')+' · Match '+esc(m.match_number??'—')+'</b><p class="muted">'+esc(m.map_name||'Map not recorded')+(matchDate?' · '+esc(new Date(matchDate).toLocaleString()):'')+'</p><p>Placement: <b>'+esc(r.placement??'—')+'</b> · Kills: <b>'+Number(r.kills||0)+'</b> · Points: <b>'+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0)))+'</b></p></div>'}).join('')||'<p>No verified individual match results have been recorded for this player yet.</p>';
+  const {data:membershipRows,error:membershipError}=await db.from('team_members').select('team_id,teams(name)').eq('player_id',user.id);
+  if(membershipError){teamBox.textContent='Team performance unavailable: '+membershipError.message;}
+  else{
+   const teamIds=[...new Set((membershipRows||[]).map(x=>x.team_id))];
+   if(!teamIds.length){teamBox.textContent='You are not currently a member of any team.';}
+   else{
+    const {data:teamResults,error:teamError}=await db.from('match_results').select('id,team_id,placement,kills,total_points,placement_points,kill_points,created_at,matches(match_number,tournaments(name)),teams(name)').in('team_id',teamIds).eq('is_verified',true).order('created_at',{ascending:false}).limit(500);
+    if(teamError){teamBox.textContent='Team performance unavailable: '+teamError.message;}
+    else{
+     const tr=teamResults||[],tk=tr.reduce((n,r)=>n+Number(r.kills||0),0),tp=tr.reduce((n,r)=>n+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0))),0),tw=tr.filter(r=>Number(r.placement)===1).length;
+     const byTeam=new Map();
+     tr.forEach(r=>{const key=r.team_id,old=byTeam.get(key)||{name:r.teams?.name||'Team',matches:0,kills:0,points:0,wins:0};old.matches++;old.kills+=Number(r.kills||0);old.points+=Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0)));if(Number(r.placement)===1)old.wins++;byTeam.set(key,old)});
+     teamBox.innerHTML='<p><b>'+tr.length+'</b> verified team matches · <b>'+tk+'</b> team kills · <b>'+tp+'</b> team points · <b>'+tw+'</b> first-place finishes</p><p class="muted">These results belong to teams you are currently a member of; past membership at match time is not tracked separately.</p>'+[...byTeam.values()].map(t=>'<div class="panel content" style="margin-top:8px"><b>'+esc(t.name)+'</b><p>'+t.matches+' matches · '+t.kills+' kills · '+t.points+' points · '+t.wins+' wins</p></div>').join('')+(tr.slice(0,5).map(r=>'<div class="panel content" style="margin-top:8px"><b>'+esc(r.teams?.name||'Team')+' · '+esc(r.matches?.tournaments?.name||'Tournament')+' · Match '+esc(r.matches?.match_number??'—')+'</b><p>Placement: '+esc(r.placement??'—')+' · Team kills: '+Number(r.kills||0)+' · Team points: '+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0)))+'</p></div>').join('')||'<p>No verified team results yet.</p>');
+    }
    }
   }
+  status.textContent='Personal stats use verified individual results only. Team performance is separate. Up to 500 latest verified results are included in these summaries.';
+ }catch(e){
+  status.textContent='Could not load player dashboard: '+(e?.message||'Unknown error');
+  grid.innerHTML='<p class="muted">Statistics unavailable.</p>';
+  historyBox.textContent='Match history unavailable.';
+  teamBox.textContent='Team performance unavailable.';
+  $('playerRank').textContent='Unavailable';
+  $('playerWinRate').textContent='Unavailable';
  }
- status.textContent='Personal stats use verified individual results only. Team performance is displayed separately; it is not attributed to your personal stats.';
 }
 async function refreshAuth(u){user=u;if(!u){profile=null;$('authArea').classList.remove('hidden');$('profileArea').classList.add('hidden');$('admin').classList.add('hidden');$('authState').textContent='Not signed in';return}try{profile=await ensureProfile(u);await loadPlayerDashboard();$('authArea').classList.add('hidden');$('profileArea').classList.remove('hidden');$('authState').textContent='Signed in';$('welcome').textContent='Welcome, '+(profile.full_name||profile.username)+'!';$('profileDetails').textContent='@'+profile.username+' · UID: '+(profile.free_fire_uid||'Not added')+' · '+u.email;$('editFullName').value=profile.full_name||'';$('editUsername').value=profile.username||'';$('editFfUid').value=profile.free_fire_uid||'';const {data:org,error}=await db.from('organizers').select('user_id').eq('user_id',u.id).maybeSingle();$('admin').classList.toggle('hidden',!!error||!org);if(org)loadMatches()}catch(e){msg('authNotice','Profile error: '+e.message,true)}}
 function toggleProfileEdit(show){const form=$('profileEditForm');if(show===undefined)show=form.classList.contains('hidden');form.classList.toggle('hidden',!show);if(show){$('editFullName').value=profile?.full_name||'';$('editUsername').value=profile?.username||'';$('editFfUid').value=profile?.free_fire_uid||'';msg('profileNotice','')}}
