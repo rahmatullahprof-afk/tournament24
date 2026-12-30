@@ -87,13 +87,20 @@ window.toggleNavigationMenu=function(force){
 function closeMenu(){window.toggleNavigationMenu(false);}
 window.navigateTo=function(id,updateHash=true){
  const allowed=['home','tournaments','account','teams','registration','leaderboard','admin'];
+ if(!allowed.includes(id))return;
  const target=document.getElementById(id);
- if(!allowed.includes(id)||!target||target.classList.contains('hidden'))return;
- document.querySelectorAll('.page-view').forEach(el=>el.classList.toggle('active',el.id===id));
+ if(!target)return;
+ if(id==='admin'&&target.classList.contains('hidden'))return;
+ document.querySelectorAll('.page-view').forEach(el=>{
+  const isCurrent=el.id===id;
+  el.classList.toggle('active',isCurrent);
+  el.style.setProperty('display',isCurrent?'block':'none','important');
+ });
  document.querySelectorAll('.drawer-nav [data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===id));
  if(updateHash&&location.hash!=='#'+id)history.pushState({page:id},'', '#'+id);
- closeMenu();window.scrollTo({top:0,behavior:'smooth'});
-}
+ closeMenu();
+ window.scrollTo(0,0);
+};
 const scrollToId=id=>window.navigateTo(id);
 function openMenu(){ $('navDrawer').classList.add('open');$('drawerBackdrop').classList.add('open');$('menuTrigger').setAttribute('aria-expanded','true');}
 window.addEventListener('popstate',()=>window.navigateTo(location.hash.slice(1)||'home',false));
