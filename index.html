@@ -80,9 +80,10 @@ async function loadPlayerDashboard(){
   const cards=[['Verified matches',matchesPlayed],['Total kills',kills],['Total points',points],['1st-place finishes',wins],['Top-3 finishes',podiums],['Avg. kills / match',avgKills.toFixed(2)]];
   grid.innerHTML=cards.map(c=>'<div class="card content"><span class="muted">'+c[0]+'</span><h2 style="margin:4px 0;color:var(--green)">'+c[1]+'</h2></div>').join('');
   $('playerWinRate').textContent=matchesPlayed?((wins/matchesPlayed)*100).toFixed(1)+'% ('+wins+'/'+matchesPlayed+')':'No verified matches yet';
-  const {data:rankRows,error:rankError}=await db.from('leaderboard_public').select('entry_id,points,kills,matches_played').eq('entry_type','player').order('points',{ascending:false}).order('kills',{ascending:false}).order('matches_played',{ascending:false}).limit(1000);
+  const {data:myRank,error:rankError}=await db.from('leaderboard_public').select('points').eq('entry_type','player').eq('entry_id',user.id).maybeSingle();
   if(rankError){$('playerRank').textContent='Ranking unavailable';}
-  else {const index=(rankRows||[]).findIndex(r=>r.entry_id===user.id);$('playerRank').textContent=index>=0?'#'+(index+1)+' · '+Number(rankRows[index].points||0)+' points':'Not ranked yet';}
+  else if(!myRank){$('playerRank').textContent='Not ranked yet';}
+  else {const {count:above,error:countError}=await db.from('leaderboard_public').select('entry_id',{count:'exact',head:true}).eq('entry_type','player').gt('points',myRank.points);$('playerRank').textContent=countError?'Ranking unavailable':'#'+((above||0)+1)+' · '+Number(myRank.points||0)+' points';}
   historyBox.innerHTML=rows.slice(0,10).map(r=>{const m=r.matches||{},t=m.tournaments||{};const matchDate=m.scheduled_at||r.created_at;return '<div class="panel content" style="margin-top:8px"><b>'+esc(t.name||'Tournament')+' · Match '+esc(m.match_number??'—')+'</b><p class="muted">'+esc(m.map_name||'Map not recorded')+(matchDate?' · '+esc(new Date(matchDate).toLocaleString()):'')+'</p><p>Placement: <b>'+esc(r.placement??'—')+'</b> · Kills: <b>'+Number(r.kills||0)+'</b> · Points: <b>'+Number(r.total_points??(Number(r.placement_points||0)+Number(r.kill_points||0)))+'</b></p></div>'}).join('')||'<p>No verified individual match results have been recorded for this player yet.</p>';
   const {data:membershipRows,error:membershipError}=await db.from('team_members').select('team_id,teams(name)').eq('player_id',user.id);
   if(membershipError){teamBox.textContent='Team performance unavailable: '+membershipError.message;}
