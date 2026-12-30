@@ -72,8 +72,15 @@ function applyLanguage(){
  document.documentElement.lang=bangla?'bn':'en';
 }
 $('langBtn').addEventListener('click',()=>{currentLang=currentLang==='en'?'bn':'en';localStorage.setItem('t24-lang',currentLang);applyLanguage();});
-const languageObserver=new MutationObserver(()=>{if(currentLang==='bn')applyLanguage();});
-languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+let applyingLanguage=false;
+const languageObserver=new MutationObserver(()=>{
+ if(currentLang!=='bn'||applyingLanguage)return;
+ applyingLanguage=true;
+ try{applyLanguage();}finally{applyingLanguage=false;}
+});
+// Watch newly inserted UI only. Watching characterData here causes the
+// translation pass to observe its own text changes and repeatedly rescan the page.
+languageObserver.observe(document.body,{childList:true,subtree:true});
 const SUPABASE_URL="https://wrsrrwpnuzzgyagvmyqr.supabase.co";
 const SUPABASE_KEY="sb_publishable_aqpz43e4bhv6FPyxlaonwg_zMXy2G1e";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
